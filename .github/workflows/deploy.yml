@@ -47,7 +47,7 @@ jobs:
           script: |
             # Clone repo on first run & import SQL schema; otherwise pull latest
             if [ ! -d "/home/ubuntu/react-node-mysql-app" ]; then
-              git clone https://github.com /home/ubuntu/react-node-mysql-app
+              git clone https://github.com/Irfan-Ullah-25/react-node-mysql-app.git /home/ubuntu/react-node-mysql-app
               sudo mysql < /home/ubuntu/react-node-mysql-app/backend/db.sql
             else
               cd /home/ubuntu/react-node-mysql-app

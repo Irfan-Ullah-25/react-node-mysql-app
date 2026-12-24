@@ -38,5 +38,31 @@ jobs:
     needs: build-and-test
 
     steps:
-      
-    
+      - name: Deploy to ec2 via ssh
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST}}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            # Clone repo on first run & import SQL schema; otherwise pull latest
+            if [ ! -d "/home/ubuntu/react-node-mysql-app" ]; then
+              git clone https://github.com /home/ubuntu/react-node-mysql-app
+              sudo mysql < /home/ubuntu/react-node-mysql-app/backend/db.sql
+            else
+              cd /home/ubuntu/react-node-mysql-app
+              git pull origin main
+            fi
+             # Copy EC2 .env into backend
+            cp /home/ubuntu/app-config/.env /home/ubuntu/react-node-mysql-app/backend/.env
+            # Install backend dependencies & start/restart server.js with PM2
+            cd /home/ubuntu/react-node-mysql-app/backend
+            npm install --production
+            pm2 describe backend-api > /dev/null 2>&1 && pm2 restart backend-api || pm2 start server.js --name "backend-api"
+            pm2 save
+            # Build frontend and deploy to Nginx
+            cd /home/ubuntu/react-node-mysql-app/frontend
+            npm install
+            npm run build
+            sudo rm -rf /var/www/html/*
+            sudo cp -r dist/* /var/www/html/

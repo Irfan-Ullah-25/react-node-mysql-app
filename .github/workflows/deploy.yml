@@ -1,4 +1,5 @@
 name: CI/CD Pipeline - Build, Test & Deploy
+
 on:
   push:
     branches:
@@ -8,28 +9,28 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     steps:
-      -  name: 1. checkout the code
-         uses: actions/checkout@v7
-         
-      -  name: 2. setupb the node
-         uses: actions/setup-node@v7
-         with:
-           node-version: '24'
-           
-      -  name:  2. Install & Build Backend
+      - name: 1. Checkout the code
+        uses: actions/checkout@v7
+
+      - name: 2. Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: 3. Install & Build Backend
         working-directory: ./backend
         run: |
           npm ci || npm install
           node --check server.js
-      - name: 3. Install & Build Frontend
+
+      - name: 4. Install & Build Frontend
         working-directory: ./frontend
         run: |
           npm ci || npm install
           npm run build
-        
-      # testing the code 
-      - name: 4. Run Tests
+
+      # Testing the code
+      - name: 5. Run Tests
         run: |
           cd backend && npm test --if-present
           cd ../frontend && npm test --if-present -- --watchAll=false
- 

@@ -18,7 +18,7 @@ db.connect((err) => {
    console.log('Connected to MySQL Database');
 });
 
-// Add your routes hereeee
+// Add your routes here
 app.use('/api', routes);
 
 module.exports = app;
